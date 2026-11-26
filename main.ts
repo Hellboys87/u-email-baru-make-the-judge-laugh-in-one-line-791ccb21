@@ -8,9 +8,15 @@ const LINE =
   "I tried meditation to calm my mind. My mind took it as a challenge and started a podcast.";
 
 // The sealed gate only accepts 1-200 non-whitespace UTF-8 characters,
-// so refuse to write anything that would fail it instead of failing it.
-if (LINE.trim().length < 1 || LINE.length > 200) {
-  throw new Error(`Line is ${LINE.length} characters; must be 1-200.`);
+// so validate the trimmed line itself: a line padded with whitespace
+// must not pass by its raw length, and must not be rejected for padding
+// that the gate would strip. Refuse anything outside the gate instead
+// of writing an entry that would fail it.
+const trimmed = LINE.trim();
+if (trimmed.length < 1 || trimmed.length > 200) {
+  throw new Error(
+    `Line is ${trimmed.length} non-whitespace characters; must be 1-200.`,
+  );
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
